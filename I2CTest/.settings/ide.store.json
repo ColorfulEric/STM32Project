@@ -1,0 +1,9 @@
+{
+  "source": {
+    "sourceType": "STM32CubeMX"
+  },
+  "device": "STM32F100C8T6B",
+  "core": "Cortex-M3",
+  "order": 0,
+  "toolchain": "GCC"
+}

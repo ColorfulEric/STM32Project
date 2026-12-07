@@ -1,0 +1,52 @@
+# ============================================================
+#  STM32Project  .gitignore
+#  规则：只提交"源码 + 工程配置"，所有能由工具重新生成的东西都不提交
+# ============================================================
+
+# ---------- Keil MDK 编译产物 ----------
+Objects/
+Listings/
+DebugConfig/
+*.uvguix.*
+*.uvoptx
+*.dep
+*.o
+*.obj
+*.d
+*.crf
+*.axf
+*.lnp
+*.htm
+*.lst
+*.map
+*.sct
+*.elf
+*.bin
+*.hex
+*.build_log.htm
+JLinkLog.txt
+JLinkSettings.ini
+
+# ---------- CMake / VS Code(CubeMX 扩展) 编译产物 ----------
+build/
+[Oo]ut/
+cmake-build-*/
+*.ninja
+*.ninja_deps
+*.ninja_log
+.mx.scratch
+CMakeUserPresets.json
+
+# ---------- 编辑器 / 系统垃圾文件 ----------
+.vscode/
+.settings/
+.idea/
+*.swp
+*~
+*.bak
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------- 大文件：芯片手册不进 Git（留在本地硬盘） ----------
+STM32DataSheets/
