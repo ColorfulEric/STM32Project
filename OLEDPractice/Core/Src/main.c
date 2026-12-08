@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "my_oled.h"
+#include "stm32f1xx_hal_gpio.h"
 
 /* USER CODE END Includes */
 
@@ -92,6 +93,24 @@ static void OLED_Init_Min(void)
     OLED_Cmd(0xA6);                 /* 正常显示（0xA7 = 反色） */
     OLED_Cmd(0xAF);                 /* ★ 开显示 */
 }
+
+static uint8_t Key_Scan(void)
+{
+    static uint8_t  last_level = 1;      /* 松开 = 高 */
+    static uint32_t change_tick = 0;
+    static uint8_t  stable_done = 0;
+    uint8_t now = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);
+
+    if (now != last_level)               /* 电平变了，记时间，等稳定 */
+    { last_level = now; change_tick = HAL_GetTick(); stable_done = 0; return 0; }
+
+    if (!stable_done && (HAL_GetTick() - change_tick) >= 20)
+    {
+        stable_done = 1;
+        if (now == 0) return 1;          /* 稳定按下 → 本次触发一次 */
+    }
+    return 0;
+}
 /* USER CODE END 0 */
 
 /**
@@ -126,33 +145,38 @@ int main(void)
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
   OLED_Init();
-  OLED_Clear();
-  OLED_DrawRect(0, 0, 128, 64, 1);
-  OLED_ShowString(0, 2,  "HELLO STM32");
-  OLED_ShowString(0, 12, "0123456789 :-.");
-  OLED_ShowString(0, 32, "MY OWN DRIVER");
-  OLED_DrawLine(0, 44, 127, 44, 1);
-  OLED_FillRect(4, 50, 60, 10, 1);
-  OLED_Flush();
 
-/* USER CODE END 2 */
+  OLED_Clear();
+  OLED_ShowString(0, 0,  "DISPLAY");
+  OLED_ShowString(0, 16, "PRESS KEY");
+  OLED_ShowString(0, 32, "TO TOGGLE");
+  OLED_Flush();
+  OLED_DisplayOff();
+  /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  int g_display_on = 0;
   while (1)
   {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    if (Key_Scan())
+    {
+      if (g_display_on) { OLED_DisplayOff(); g_display_on = 0; }
+      else              { OLED_DisplayOn();  g_display_on = 1; }
+    }
+    HAL_Delay(5);
   }
   /* USER CODE END 3 */
-} 
+}
 
 /**
   * @brief System Clock Configuration
   * @retval None
   */
-void SystemClock_Config(void) 
+void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
@@ -244,6 +268,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : PA0 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
